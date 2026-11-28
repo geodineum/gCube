@@ -11,7 +11,7 @@ navigable faces, layered on the `gTemplate` parent theme that provides the
 operational backbone. gCube is the visual-identity layer - geometry, faces, and
 cube-specific styling - and inherits everything else.
 
-Built by **Niels Erik Toren** · WordPress child theme of gTemplate; version in `style.css`
+WordPress child theme of gTemplate; version in `style.css`
 
 ---
 
@@ -20,12 +20,12 @@ Built by **Niels Erik Toren** · WordPress child theme of gTemplate; version in 
 gCube is a thin child theme. Its parent, `gTemplate`, owns rendering, the REST
 API, the CLI, and every service integration; gCube supplies only what makes a
 site *a cube*: the six-face geometry, the per-face customizer controls, the
-cube's PWA manifest and service worker, and its face-content templates. A site
+cube's PWA manifest and service worker, its face-content templates, and an optional glass box (a Gaussian splat inside the cube). A site
 runs the chain `gCore → gTemplate → gCube`.
 
 It is also the **reference child theme** - the worked example of how to build on
 gTemplate. It parameterizes the parent entirely through the parent's public
-hooks, adding no operational code of its own.
+hooks, adding only cube-specific code (face-content sync, bundle cache, PWA, analytics) and no ecosystem infrastructure.
 
 ## Public build surface
 
@@ -50,16 +50,20 @@ assets, analytics) is implementation and may change.
   content, with a glass-face display mode.
 - **Per-face customization** - customizer controls for each face's content,
   colours, and navigation, rendered to live CSS variables.
-- **Cube PWA** - a cube-specific web app manifest and service worker, served at
-  `/manifest.json` and `/sw.js`.
+- **Glass box** - a Gaussian splat rendered inside the cube, enabled by setting
+  a splat URL in the customizer.
+- **Cube PWA** - a web app manifest and service worker at `/manifest.json` and
+  `/sw.js`. Needs the Chapter-2 `gcore-manifest` extension and the `enable_pwa`
+  customizer toggle (off by default); otherwise `/manifest.json` is 404 and
+  `/sw.js` unregisters itself.
 - **Face-mapping sync** - keeps the `{site_id}:gnode:face_mapping` key in step
   with the site's content, exposed as an authenticated REST endpoint.
 - **Usage analytics** - a wp-admin dashboard for cube-face usage.
 
 ## Contract
 
-The precise integration surface - the CLI verb, the face-mapping REST endpoint
-and its wire format, the customizer setting schema, and the ValKey keys - is in
+The precise integration surface - the CLI verb, the REST endpoints and their
+wire formats, the customizer setting schema, and the ValKey keys - is in
 **[`CONTRACT.md`](CONTRACT.md)**. Agents should prime from
 **[`CONTRACT.scn.md`](CONTRACT.scn.md)**.
 
@@ -75,8 +79,8 @@ wp gcube viewkey --path=/var/www/mysite                # the cube-only CLI verb
 
 The cube renders at the site root. To build a **different** geometry, copy
 gCube: it shows the whole pattern - a child theme that declares itself purely
-through gTemplate's public hooks and adds no operational code. gCube's three
-registrations, verbatim in shape:
+through gTemplate's public hooks and adds no operational code. Three of
+gCube's registrations, verbatim in shape:
 
 ```php
 // Add the cube's glass-face content source (inc/rendering/content-sources/glass.php)
@@ -104,7 +108,8 @@ The hooks and their expected shapes are in
 - **Operational CLI lives in the parent.** The cube ships one verb
   (`wp gcube viewkey`); registration, config, and the rest are `wp gtemplate …`.
 - **Chapter-2 surfaces stay inert.** gCube inherits gTemplate's translation and
-  AI stubs; those render nothing until their Chapter-2 extension is installed.
+  AI stubs, and its own PWA depends on `gcore-manifest`; those render nothing
+  until their Chapter-2 extension is installed.
 - **Face-mapping sync requires `manage_options`.** The REST endpoint is
   authenticated; it is not a public write path.
 
@@ -117,7 +122,6 @@ a good place to start.
 - Fork, branch, and open a pull request against `main`.
 - Any change to a wire contract must update **both** `CONTRACT.md` and
   `CONTRACT.scn.md` in the same commit.
-- A change to a signed extension must be re-signed in the same commit.
 
 ## Author & support
 

@@ -1,5 +1,7 @@
 # gCube Manager Configuration Summary
 
+> Staging snapshot from 2025-11-05, not maintained. `config/managers/` now holds nine manager YAMLs (see `registration.yaml`); the current integration surface is `CONTRACT.md`. Paths, hosts and manager counts below are not current.
+
 **Date:** 2025-11-05  
 **Site:** your-site.example  
 **Environment:** testing/staging  

@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### 2026-11-21 to 2026-11-23
+
+#### Added
+- Glass box: a Gaussian splat rendered inside the cube, turning with it. Theme mods `cube_splat_{url,flip,spin,credit,credit_url}`; module `assets/js/splat-box.js` loads only when a splat URL is set; renderer libraries vendored under `assets/lib` (three, spark); CSP `script-src`/`worker-src` extended through the parent filters; `.splat .spz .ksplat .ply` accepted as media uploads. No splat on a software renderer; a slow device draws only while the cube moves.
+
+#### Changed
+- Face content keeps its scroll and takes clicks on every side; top and bottom faces read upright; text colour follows the face background; pictures fill the face; pure glass faces get no expand handlers or hint.
+- Faces rendered by the server are kept; preloaded faces hold their images until they turn to the front; face preload asks the parent `gtemplate/v1` endpoint.
+- Built CSS (`gcube.built.css`) holds gCube's own modules only; `cube-controls.js` and `pwa-loader.js` are versioned by file time.
+
+### 2026-11-02 to 2026-11-09
+
+#### Changed
+- Face-mapping sync invalidates through gCore's gNode client (`invalidateBundle()`) on the daemon's channel; `AssetManager` is used only when the site has one. The synced line is logged only under `WP_DEBUG`.
+- Theme no longer registers a config-loader alias or per-registration log lines.
+
+#### Removed
+- Customizer settings `gCore_max_zoom` and `gCore_long_press_duration`: nothing read them.
+
+## [0.1.0] - 2026-07-14
+
 ### Pre-launch hardening (2026-07-02)
 
 #### Fixed
@@ -169,7 +190,6 @@ Stubbed Features (⚠️ - TODO for future):
 
 #### Backup Location
 
-- **Backup Directory**: `.archive/phase2/`
 - **Files Backed Up:**
   - `MetricsManager.php.bak` (19K)
   - `OptimizationManager.php.bak` (12K)
@@ -282,7 +302,6 @@ Stubbed Features (⚠️ - TODO for future):
 - [ ] REST API endpoints operational
 
 #### Backup Location
-- **Backup Directory**: `.archive/managers-2025-10-28/`
 - **Files Backed Up**:
   - `CacheManager.php.bak` (14K)
   - `ErrorManager.php.bak` (20K)
@@ -305,11 +324,6 @@ wp cache flush
 - **Phase 4**: Move/refactor InstallManager to gCore (make generic)
 - **Phase 5**: Split APIManager and ManifestManager (generic to gCore, theme-specific stays)
 - **Final Goal**: Reduce gCube to ~1,750 lines (pure WordPress theme)
-
-#### References
-- Migration Report: `.archive/managers-2025-10-28/MIGRATION_REPORT.md`
-- gCore Documentation: `~/gh/gCore/docs/`
-- gNode Client: `/opt/gNode-Client/`
 
 ---
 
