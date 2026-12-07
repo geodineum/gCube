@@ -843,28 +843,31 @@ add_action('update_option_theme_mods_' . get_option('stylesheet'), function() {
 // point: Apache requests already populate templates on the warm path,
 // and the dedicated `wp gtemplate register` command exists for explicit
 // operator-driven re-registration.
-add_action('init', function() {
-    // Only on frontend requests, not admin/cron/ajax/cli (templates persist via TTL)
-    if (is_admin() || wp_doing_cron() || wp_doing_ajax()) {
-        return;
+//
+// Never on a visitor's request: the registration loop (13 templates, ~5 s each when the daemon path is degraded) ran
+// inside the first front-end page view of every hour, so that visitor waited for it and an anonymous request chose
+// when templates were written. It runs as an hourly WP-cron event instead: spawned as its own request (or by the
+// system cron), never in a page view's response. A visit only makes sure the event is scheduled.
+add_action('gcube_register_tera_templates', function () {
+    $gNode = gtemplate_gnode_keybased();
+    if (!$gNode && function_exists('gcore_get_admin_gnode_client')) {
+        $gNode = gcore_get_admin_gnode_client();
     }
+    if ($gNode) {
+        set_transient('gcube_tera_templates_registered', true, 600);
+        gcube_register_templates_direct($gNode);
+        set_transient('gcube_tera_templates_registered', true, 3600);
+    }
+});
+add_action('init', function () {
     if (defined('WP_CLI') && WP_CLI) {
         return;
     }
-
-    // Rate-limit: only check once per request, use transient to avoid per-pageload overhead
-    if (get_transient('gcube_tera_templates_registered')) {
-        return;
-    }
-
-    $gNode = gtemplate_gnode_keybased();
-    if ($gNode) {
-        // Mark BEFORE attempting: when the daemon path is degraded the
-        // request dies mid-loop and a post-loop-only marker is never set,
-        // so every subsequent pageload re-enters the synchronous poll.
-        // 10-min retry window on failure, full hour after a clean pass.
-        set_transient('gcube_tera_templates_registered', true, 600);
-        gcube_register_templates_direct($gNode);
-        set_transient('gcube_tera_templates_registered', true, 3600); // Re-check hourly
+    if (!wp_next_scheduled('gcube_register_tera_templates')) {
+        // Soon after a fresh install or deploy, then hourly (templates carry a TTL and are re-registered before it ends).
+        wp_schedule_event(time() + 30, 'hourly', 'gcube_register_tera_templates');
     }
 }, 20);
+add_action('switch_theme', function () {
+    wp_clear_scheduled_hook('gcube_register_tera_templates');
+});
